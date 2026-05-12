@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zichan.mapper.ReportMapper">
+    <resultMap id="PieDataMap" type="com.zichan.dto.PieData">
+        <result property="name" column="name"/>
+        <result property="value" column="value"/>
+    </resultMap>
+    
+    <resultMap id="LineDataMap" type="com.zichan.dto.LineData">
+        <result property="name" column="name"/>
+        <result property="income" column="income"/>
+        <result property="expense" column="expense"/>
+    </resultMap>
+
+    <select id="sumIncome" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(amount), 0) FROM income
+        WHERE date_record BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="sumExpense" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(amount), 0) FROM expense
+        WHERE date_record BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="incomePie" resultMap="PieDataMap">
+        SELECT type AS name, IFNULL(SUM(amount), 0) AS value
+        FROM income
+        WHERE date_record BETWEEN #{startDate} AND #{endDate}
+        GROUP BY type
+    </select>
+
+    <select id="expensePie" resultMap="PieDataMap">
+        SELECT type AS name, IFNULL(SUM(amount), 0) AS value
+        FROM expense
+        WHERE date_record BETWEEN #{startDate} AND #{endDate}
+        GROUP BY type
+    </select>
+
+    <select id="lineDay" resultMap="LineDataMap">
+        SELECT
+            t.date_val AS name,
+            IFNULL(i.total_amount, 0) AS income,
+            IFNULL(e.total_amount, 0) AS expense
+        FROM (
+            SELECT DATE_ADD(#{startDate}, INTERVAL (t.n) DAY) AS date_val
+            FROM (
+                SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+                UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9
+                UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14
+                UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19
+                UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24
+                UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29
+                UNION ALL SELECT 30 UNION ALL SELECT 31
+            ) t
+            WHERE DATE_ADD(#{startDate}, INTERVAL (t.n) DAY) &lt;= #{endDate}
+        ) t
+        LEFT JOIN (
+            SELECT date_record, IFNULL(SUM(amount), 0) AS total_amount
+            FROM income
+            WHERE date_record BETWEEN #{startDate} AND #{endDate}
+            GROUP BY date_record
+        ) i ON t.date_val = i.date_record
+        LEFT JOIN (
+            SELECT date_record, IFNULL(SUM(amount), 0) AS total_amount
+            FROM expense
+            WHERE date_record BETWEEN #{startDate} AND #{endDate}
+            GROUP BY date_record
+        ) e ON t.date_val = e.date_record
+        ORDER BY t.date_val
+    </select>
+
+    <select id="lineMonth" resultMap="LineDataMap">
+        SELECT
+            DATE_FORMAT(t.month_val, '%Y-%m') AS name,
+            IFNULL(i.total_amount, 0) AS income,
+            IFNULL(e.total_amount, 0) AS expense
+        FROM (
+            SELECT DATE_FORMAT(#{startDate}, '%Y-%m-01') AS month_val
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 1 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 2 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 3 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 4 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 5 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 6 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 7 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 8 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 9 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 10 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 11 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 12 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 13 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 14 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 15 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 16 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 17 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 18 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 19 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 20 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 21 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 22 MONTH), '%Y-%m-01')
+            UNION ALL
+            SELECT DATE_FORMAT(DATE_ADD(#{startDate}, INTERVAL 23 MONTH), '%Y-%m-01')
+        ) t
+        LEFT JOIN (
+            SELECT DATE_FORMAT(date_record, '%Y-%m') AS month_val, IFNULL(SUM(amount), 0) AS total_amount
+            FROM income
+            WHERE date_record BETWEEN #{startDate} AND #{endDate}
+            GROUP BY DATE_FORMAT(date_record, '%Y-%m')
+        ) i ON DATE_FORMAT(t.month_val, '%Y-%m') = i.month_val
+        LEFT JOIN (
+            SELECT DATE_FORMAT(date_record, '%Y-%m') AS month_val, IFNULL(SUM(amount), 0) AS total_amount
+            FROM expense
+            WHERE date_record BETWEEN #{startDate} AND #{endDate}
+            GROUP BY DATE_FORMAT(date_record, '%Y-%m')
+        ) e ON DATE_FORMAT(t.month_val, '%Y-%m') = e.month_val
+        WHERE t.month_val &lt;= #{endDate}
+        ORDER BY t.month_val
+    </select>
+
+    <select id="lineYear" resultMap="LineDataMap">
+        SELECT
+            t.year_val AS name,
+            IFNULL(i.total_amount, 0) AS income,
+            IFNULL(e.total_amount, 0) AS expense
+        FROM (
+            SELECT YEAR(#{startDate}) + 0 AS year_val
+            UNION ALL SELECT YEAR(#{startDate}) + 1
+            UNION ALL SELECT YEAR(#{startDate}) + 2
+            UNION ALL SELECT YEAR(#{startDate}) + 3
+            UNION ALL SELECT YEAR(#{startDate}) + 4
+            UNION ALL SELECT YEAR(#{startDate}) + 5
+            UNION ALL SELECT YEAR(#{startDate}) + 6
+            UNION ALL SELECT YEAR(#{startDate}) + 7
+            UNION ALL SELECT YEAR(#{startDate}) + 8
+            UNION ALL SELECT YEAR(#{startDate}) + 9
+        ) t
+        LEFT JOIN (
+            SELECT YEAR(date_record) AS year_val, IFNULL(SUM(amount), 0) AS total_amount
+            FROM income
+            WHERE date_record BETWEEN #{startDate} AND #{endDate}
+            GROUP BY YEAR(date_record)
+        ) i ON t.year_val = i.year_val
+        LEFT JOIN (
+            SELECT YEAR(date_record) AS year_val, IFNULL(SUM(amount), 0) AS total_amount
+            FROM expense
+            WHERE date_record BETWEEN #{startDate} AND #{endDate}
+            GROUP BY YEAR(date_record)
+        ) e ON t.year_val = e.year_val
+        WHERE t.year_val &lt;= YEAR(#{endDate}) AND t.year_val &gt;= YEAR(#{startDate})
+        ORDER BY t.year_val
+    </select>
+</mapper>
